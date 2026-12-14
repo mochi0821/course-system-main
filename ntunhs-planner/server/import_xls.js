@@ -45,16 +45,22 @@ const WEEKDAY_MAP = {
   '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7
 };
 
+const HTML_ENTITY_MAP = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  '#39': "'"
+};
+
 function decodeHtmlEntities(str) {
   return String(str || '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#(\d+);/g, (_m, dec) => String.fromCharCode(Number.parseInt(dec, 10)))
     .replace(/<[^>]+>/g, ' ')
+    .replace(/&(nbsp|amp|lt|gt|quot|#39|#(\d+));/gi, (_m, key, dec) => {
+      if (dec) return String.fromCharCode(Number.parseInt(dec, 10));
+      return HTML_ENTITY_MAP[key.toLowerCase()] || ' ';
+    })
     .replace(/\s+/g, ' ')
     .trim();
 }

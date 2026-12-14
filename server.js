@@ -1,17 +1,20 @@
 const express = require('express');
-const helmet = (() => {
-  try {
-    return require('helmet');
-  } catch {
-    return null;
-  }
-})();
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
 const app = express();
 const PORT = Number.parseInt(process.env.PORT, 10) || 3000;
 
-if (helmet) app.use(helmet());
+app.use(helmet());
 app.use(express.json({ limit: '1mb' }));
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false
+});
+app.use(limiter);
 
 const mongoURI = process.env.MONGODB_URI;
 if (mongoURI) {

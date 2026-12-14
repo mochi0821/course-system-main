@@ -79,7 +79,7 @@ app.get('/api/health', (_req, res) => {
 const distDir = path.resolve(process.cwd(), 'client', 'dist');
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
-  app.get('*', (_req, res) => {
+  app.get('*', apiLimiter, (_req, res) => {
     res.sendFile(path.join(distDir, 'index.html'));
   });
 }
